@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coordinar · Johann & Clemente</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Coordinar</h1>
+    <div id="quien" class="quien"></div>
+    <button id="btn-config" class="secundario" title="Configuración">⚙</button>
+  </header>
+
+  <!-- Configuración: se guarda solo en este navegador -->
+  <section id="config" class="tarjeta oculto">
+    <h2>Configuración</h2>
+    <p class="ayuda">Los datos se guardan como archivos en el repo privado de GitHub. Cada uno usa su propio token; queda guardado solo en este navegador.</p>
+    <label>¿Quién eres?
+      <select id="cfg-usuario">
+        <option value="johann">Johann</option>
+        <option value="clemente">Clemente</option>
+      </select>
+    </label>
+    <label>Repositorio (usuario/repo)
+      <input id="cfg-repo" placeholder="usuario/coordinar">
+    </label>
+    <label>Token de GitHub (fine-grained, permiso <em>Contents: Read and write</em> en este repo)
+      <input id="cfg-token" type="password" placeholder="github_pat_...">
+    </label>
+    <div class="fila">
+      <button id="cfg-guardar">Guardar</button>
+      <span id="cfg-estado" class="ayuda"></span>
+    </div>
+  </section>
+
+  <main id="app" class="oculto">
+    <nav class="dias">
+      <button id="dia-ant" class="secundario">◀</button>
+      <input type="date" id="dia-sel">
+      <button id="dia-sig" class="secundario">▶</button>
+      <button id="dia-hoy" class="secundario">Hoy</button>
+    </nav>
+    <h2 id="titulo-dia" class="titulo-dia"></h2>
+
+    <div class="columnas">
+      <section class="tarjeta persona" data-persona="johann">
+        <h3>Johann</h3>
+        <ul class="lista"></ul>
+        <form class="nuevo oculto">
+          <input name="texto" placeholder="¿Qué hiciste?" autocomplete="off" required>
+          <select name="estado">
+            <option value="hecho">✅ Hecho</option>
+            <option value="en-curso">🔄 En curso</option>
+            <option value="bloqueado">⛔ Bloqueado</option>
+          </select>
+          <button>Añadir</button>
+        </form>
+      </section>
+      <section class="tarjeta persona" data-persona="clemente">
+        <h3>Clemente</h3>
+        <ul class="lista"></ul>
+        <form class="nuevo oculto">
+          <input name="texto" placeholder="¿Qué hiciste?" autocomplete="off" required>
+          <select name="estado">
+            <option value="hecho">✅ Hecho</option>
+            <option value="en-curso">🔄 En curso</option>
+            <option value="bloqueado">⛔ Bloqueado</option>
+          </select>
+          <button>Añadir</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="tarjeta">
+      <h3>Avance de los últimos 28 días</h3>
+      <p class="ayuda">Tareas registradas por día. Haz clic en un día para verlo.</p>
+      <div id="historial" class="historial"></div>
+    </section>
+  </main>
+
+  <div id="aviso" class="aviso oculto"></div>
+  <script src="app.js"></script>
+</body>
+</html>
