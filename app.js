@@ -366,7 +366,7 @@ async function mostrarHistorial() {
   cont.innerHTML = "";
   dias.forEach((dia, i) => {
     const celda = document.createElement("div");
-    celda.className = "celda";
+    celda.className = "celda" + (dia === hoyISO() ? " hoy" : "");
     celda.dataset.dia = dia;
     const [, m, d] = dia.split("-");
     celda.title = PERSONAS.map((p) => `${NOMBRES[p]}: ${conteos[i][p]}`).join(" · ");

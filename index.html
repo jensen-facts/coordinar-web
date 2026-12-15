@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <header>
@@ -60,6 +60,14 @@
   </section>
 
   <main id="app" class="oculto">
+    <section class="calendario">
+      <div class="cabecera-calendario">
+        <h2 class="titulo-seccion">Calendario</h2>
+        <p class="ayuda"><span class="punto johann"></span>Johann &nbsp; <span class="punto clemente"></span>Clemente · tareas por día en las últimas 4 semanas. Haz clic en un día para verlo.</p>
+      </div>
+      <div id="historial" class="historial"></div>
+    </section>
+
     <section class="barra-dia">
       <h1 id="titulo-dia" class="titulo-dia"></h1>
       <nav class="dias">
@@ -114,17 +122,9 @@
       </div>
     </section>
 
-    <section class="bloque-avance">
-      <p class="etiqueta">Avance</p>
-      <div>
-        <h2 class="titulo-seccion">Los últimos 28 días</h2>
-        <p class="ayuda"><span class="punto johann"></span>Johann &nbsp; <span class="punto clemente"></span>Clemente · tareas registradas por día. Haz clic en un día para verlo.</p>
-        <div id="historial" class="historial"></div>
-      </div>
-    </section>
   </main>
 
   <div id="aviso" class="aviso oculto"></div>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

@@ -230,3 +230,11 @@ main { max-width: 1400px; margin: 0 auto; }
   border: 1px solid color-mix(in srgb, var(--color-chip) 55%, transparent);
 }
 .nuevo select[name=proyecto] { max-width: 170px; }
+
+/* ---------- calendario (arriba de todo) ---------- */
+.calendario { padding: 16px 0 8px; }
+.cabecera-calendario { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.cabecera-calendario .ayuda { margin: 0 0 12px; }
+.calendario .barras { height: 34px; }
+.calendario .celda { padding: 8px 10px; }
+.calendario .celda.hoy .fecha { color: var(--texto-fuerte); font-weight: 500; }
