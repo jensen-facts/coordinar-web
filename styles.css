@@ -232,7 +232,7 @@ main { max-width: 1400px; margin: 0 auto; }
 .nuevo select[name=proyecto] { max-width: 170px; }
 
 /* ---------- calendario (arriba de todo) ---------- */
-.calendario { padding: 16px 0 8px; }
+.calendario { padding: 16px 0 24px; }
 .cabecera-calendario { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
 .cabecera-calendario .ayuda { margin: 0 0 12px; }
 .calendario .barras { height: 34px; }

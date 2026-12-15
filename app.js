@@ -28,12 +28,6 @@ function sumarDias(iso, n) {
   const [a, m, d] = iso.split("-").map(Number);
   return hoyISO(new Date(a, m - 1, d + n));
 }
-function fechaLarga(iso) {
-  const [a, m, d] = iso.split("-").map(Number);
-  return new Date(a, m - 1, d).toLocaleDateString("es", {
-    weekday: "long", day: "numeric", month: "long",
-  });
-}
 function aBase64(texto) {
   const bytes = new TextEncoder().encode(texto);
   let bin = "";
@@ -110,8 +104,6 @@ async function guardarArchivo(path, datos, mensaje) {
 
 // ---------- vista del día ----------
 async function mostrarDia() {
-  $("#dia-sel").value = diaActual;
-  $("#titulo-dia").textContent = fechaLarga(diaActual).replace(",", "") + (diaActual === hoyISO() ? " · hoy" : "");
 
   for (const persona of PERSONAS) {
     const col = $(`.persona[data-persona="${persona}"]`);
@@ -446,10 +438,6 @@ $("#cfg-guardar").onclick = async () => {
   iniciar();
 };
 
-$("#dia-ant").onclick = () => { diaActual = sumarDias(diaActual, -1); mostrarDia(); };
-$("#dia-sig").onclick = () => { diaActual = sumarDias(diaActual, 1); mostrarDia(); };
-$("#dia-hoy").onclick = () => { diaActual = hoyISO(); mostrarDia(); };
-$("#dia-sel").onchange = (e) => { if (e.target.value) { diaActual = e.target.value; mostrarDia(); } };
 
 document.querySelectorAll("form.nuevo").forEach((f) => {
   f.onsubmit = async (ev) => {
