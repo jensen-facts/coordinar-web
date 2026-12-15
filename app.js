@@ -382,7 +382,7 @@ async function mostrarHistorial() {
     celda.dataset.dia = dia;
     if (!calendarioAnimado) {
       celda.classList.add("entra");
-      celda.style.animationDelay = `${300 + i * 14}ms`;
+      celda.style.animationDelay = `${1500 + i * 45}ms`; // fila por fila, de izquierda a derecha
     }
     const [, mm, dd] = dia.split("-");
     celda.innerHTML = `<div class="fecha">${Number(dd)}${dd === "01" || i === 0 ? " " + MESES[Number(mm) - 1] : ""}${dia === hoy ? " · hoy" : ""}</div>`;
