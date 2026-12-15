@@ -382,7 +382,7 @@ async function mostrarHistorial() {
     celda.dataset.dia = dia;
     if (!calendarioAnimado) {
       celda.classList.add("entra");
-      celda.style.animationDelay = `${120 + i * 14}ms`;
+      celda.style.animationDelay = `${300 + i * 14}ms`;
     }
     const [, mm, dd] = dia.split("-");
     celda.innerHTML = `<div class="fecha">${Number(dd)}${dd === "01" || i === 0 ? " " + MESES[Number(mm) - 1] : ""}${dia === hoy ? " · hoy" : ""}</div>`;
@@ -443,6 +443,8 @@ async function refrescar() {
     if (primeraCarga) {
       primeraCarga = false;
       $("#cargando").classList.add("oculto");
+      document.documentElement.classList.remove("cargando");
+      document.documentElement.classList.add("listo");
       $("#app").classList.add("listo");
     }
   }

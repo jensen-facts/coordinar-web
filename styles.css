@@ -282,9 +282,12 @@ header { animation: subir .6s var(--suave-curva) both; }
 main:not(.listo) > * { opacity: 0; }
 main:not(.listo) .celda.entra, main:not(.listo) .aparece { animation: none; }
 main.listo > section, main.listo > .columnas { animation: subir .7s var(--suave-curva) both; }
-main.listo > .calendario { animation-delay: 0s; }
-main.listo > .columnas { animation-delay: .55s; }
-main.listo > section:nth-of-type(n+3) { animation-delay: .8s; }
+main.listo > .calendario { animation-delay: .18s; }
+main.listo > .columnas { animation-delay: .7s; }
+main.listo > section:nth-of-type(n+3) { animation-delay: .95s; }
+/* Mientras carga solo se ven los puntitos; después entra la cabecera y luego lo demás. */
+:root.cargando header { opacity: 0; animation: none; }
+:root.listo header { animation: subir .6s var(--suave-curva) both; }
 .cargando {
   display: flex; justify-content: center; padding: 18vh 0; color: var(--tenue); font-size: 15px;
 }
