@@ -64,26 +64,14 @@ label input, label select { display: block; width: 100%; margin-top: 6px; backgr
 /* ---------- app ---------- */
 main { max-width: 1400px; margin: 0 auto; }
 
-.portada {
-  border-radius: var(--radio);
-  padding: clamp(32px, 7vw, 96px) clamp(20px, 7vw, 110px) 40px;
-  margin-bottom: 56px;
-  color: var(--menta);
-  background:
-    radial-gradient(ellipse at 85% 10%, rgba(234,127,174,.35), transparent 45%),
-    radial-gradient(ellipse at 10% 90%, rgba(111,191,115,.30), transparent 50%),
-    linear-gradient(135deg, var(--bosque) 0%, var(--bosque-2) 100%);
+.barra-dia {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; padding: 24px 0 20px;
 }
-.etiqueta-portada { margin: 0 0 18px; font-size: 15px; opacity: .85; }
-.titulo-dia {
-  color: var(--menta);
-  font-size: clamp(42px, 8.5vw, 128px);
-  line-height: .98; letter-spacing: -0.045em;
-  margin: 0 0 40px; max-width: 12ch;
-}
+.titulo-dia { font-size: 28px; margin: 0; }
 .titulo-dia::first-letter { text-transform: uppercase; }
 .dias { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.dias input { background: rgba(255,255,255,.9); border: 0; }
+
 
 .columnas {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px;

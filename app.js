@@ -107,9 +107,7 @@ async function guardarArchivo(path, datos, mensaje) {
 // ---------- vista del día ----------
 async function mostrarDia() {
   $("#dia-sel").value = diaActual;
-  $("#titulo-dia").textContent = fechaLarga(diaActual).replace(",", "");
-  $(".etiqueta-portada").textContent =
-    (diaActual === hoyISO() ? "Hoy · " : "") + diaActual.slice(0, 4) + " · Registro diario de Johann & Clemente";
+  $("#titulo-dia").textContent = fechaLarga(diaActual).replace(",", "") + (diaActual === hoyISO() ? " · hoy" : "");
 
   for (const persona of PERSONAS) {
     const col = $(`.persona[data-persona="${persona}"]`);
