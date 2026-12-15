@@ -27,7 +27,7 @@ function sumarDias(iso, n) {
 function fechaLarga(iso) {
   const [a, m, d] = iso.split("-").map(Number);
   return new Date(a, m - 1, d).toLocaleDateString("es", {
-    weekday: "long", day: "numeric", month: "long", year: "numeric",
+    weekday: "long", day: "numeric", month: "long",
   });
 }
 function aBase64(texto) {
@@ -107,7 +107,9 @@ async function guardarArchivo(path, datos, mensaje) {
 // ---------- vista del día ----------
 async function mostrarDia() {
   $("#dia-sel").value = diaActual;
-  $("#titulo-dia").textContent = fechaLarga(diaActual) + (diaActual === hoyISO() ? " · hoy" : "");
+  $("#titulo-dia").textContent = fechaLarga(diaActual).replace(",", "");
+  $(".etiqueta-portada").textContent =
+    (diaActual === hoyISO() ? "Hoy · " : "") + diaActual.slice(0, 4) + " · Registro diario de Johann & Clemente";
 
   for (const persona of PERSONAS) {
     const col = $(`.persona[data-persona="${persona}"]`);

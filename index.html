@@ -4,13 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coordinar · Johann & Clemente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header>
-    <h1>Coordinar</h1>
+    <div class="logo">Coordinar</div>
     <div id="quien" class="quien"></div>
-    <button id="btn-config" class="secundario" title="Configuración">⚙</button>
+    <button id="btn-config" class="pastilla">Ajustes</button>
   </header>
 
   <!-- Configuración: se guarda solo en este navegador -->
@@ -36,13 +39,16 @@
   </section>
 
   <main id="app" class="oculto">
-    <nav class="dias">
-      <button id="dia-ant" class="secundario">◀</button>
-      <input type="date" id="dia-sel">
-      <button id="dia-sig" class="secundario">▶</button>
-      <button id="dia-hoy" class="secundario">Hoy</button>
-    </nav>
-    <h2 id="titulo-dia" class="titulo-dia"></h2>
+    <section class="portada">
+      <p class="etiqueta-portada">Registro diario · Johann &amp; Clemente</p>
+      <h1 id="titulo-dia" class="titulo-dia"></h1>
+      <nav class="dias">
+        <button id="dia-ant" class="pastilla" aria-label="Día anterior">←</button>
+        <input type="date" id="dia-sel">
+        <button id="dia-sig" class="pastilla" aria-label="Día siguiente">→</button>
+        <button id="dia-hoy" class="pastilla">Hoy</button>
+      </nav>
+    </section>
 
     <div class="columnas">
       <section class="tarjeta persona" data-persona="johann">
@@ -73,10 +79,13 @@
       </section>
     </div>
 
-    <section class="tarjeta">
-      <h3>Avance de los últimos 28 días</h3>
-      <p class="ayuda">Tareas registradas por día. Haz clic en un día para verlo.</p>
-      <div id="historial" class="historial"></div>
+    <section class="bloque-avance">
+      <p class="etiqueta">Avance</p>
+      <div>
+        <h2 class="titulo-seccion">Los últimos 28 días</h2>
+        <p class="ayuda"><span class="punto johann"></span>Johann &nbsp; <span class="punto clemente"></span>Clemente · tareas registradas por día. Haz clic en un día para verlo.</p>
+        <div id="historial" class="historial"></div>
+      </div>
     </section>
   </main>
 
