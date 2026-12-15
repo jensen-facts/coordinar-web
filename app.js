@@ -382,7 +382,7 @@ async function mostrarHistorial() {
     celda.dataset.dia = dia;
     if (!calendarioAnimado) {
       celda.classList.add("entra");
-      celda.style.animationDelay = `${i * 18}ms`;
+      celda.style.animationDelay = `${120 + i * 14}ms`;
     }
     const [, mm, dd] = dia.split("-");
     celda.innerHTML = `<div class="fecha">${Number(dd)}${dd === "01" || i === 0 ? " " + MESES[Number(mm) - 1] : ""}${dia === hoy ? " · hoy" : ""}</div>`;
@@ -412,19 +412,39 @@ function marcarCeldaActiva() {
 }
 
 // ---------- arranque ----------
+// Descarga en paralelo todo lo que la página va a leer, para pintar todo de una vez.
+async function precargar() {
+  const rutas = new Set([RUTA_PROYECTOS, ...PERSONAS.map(rutaMensajes)]);
+  for (let i = 0; i < 35; i++) {
+    const dia = sumarDias(hoyISO(), -i);
+    for (const p of PERSONAS) rutas.add(ruta(dia, p));
+  }
+  rutas.add(ruta(diaActual, "johann")); rutas.add(ruta(diaActual, "clemente"));
+  await Promise.all([...rutas].filter((r) => arbol[r]).map(leerArchivo));
+}
+
+let primeraCarga = true;
 async function refrescar() {
   try {
     await cargarArbol();
+    await precargar();
     await cargarProyectos();
+    // De arriba hacia abajo: calendario, día, mensajes.
+    await mostrarHistorial();
     await mostrarDia();
     await mostrarProyectos();
     await mostrarMensajes();
-    await mostrarHistorial();
   } catch (e) {
     aviso(e.status === 401 || e.status === 404
       ? "No se pudo acceder al repo: revisa el token y el nombre del repo."
       : "Error: " + e.message, 6000);
     if (e.status === 401 || e.status === 404) abrirConfig();
+  } finally {
+    if (primeraCarga) {
+      primeraCarga = false;
+      $("#cargando").classList.add("oculto");
+      $("#app").classList.add("listo");
+    }
   }
 }
 
@@ -444,6 +464,7 @@ function iniciar() {
   $("#app").classList.remove("oculto");
   $(".menu-proyectos").classList.remove("oculto");
   $("#quien").textContent = `Conectado como ${NOMBRES[cfg.usuario]}`;
+  if (primeraCarga) $("#cargando").classList.remove("oculto");
   refrescar();
 }
 

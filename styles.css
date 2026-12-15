@@ -100,7 +100,7 @@ button:disabled { opacity: .5; cursor: default; }
 }
 #config h2 { font-size: 36px; }
 label { display: block; margin-bottom: 16px; font-size: 14px; }
-label input, label select { display: block; width: 100%; margin-top: 6px; background: var(--superficie); }
+label input, label select { display: block; width: 100%; margin-top: 6px; background-color: var(--superficie); }
 .fila { display: flex; gap: 12px; align-items: center; }
 
 /* ---------- app ---------- */
@@ -149,7 +149,7 @@ main { max-width: 1400px; margin: 0 auto; }
 .lista .borrar:hover { background: var(--suave-fondo); color: var(--texto-fuerte); }
 .nuevo { display: flex; gap: 8px; flex-wrap: wrap; }
 .nuevo input { flex: 1; min-width: 180px; background: var(--superficie); }
-.nuevo select { background: var(--superficie); }
+.nuevo select { background-color: var(--superficie); }
 
 /* ---------- avance ---------- */
 .bloque-avance {
@@ -277,10 +277,23 @@ main { max-width: 1400px; margin: 0 auto; }
 
 /* Entrada de la página por bloques */
 header { animation: subir .6s var(--suave-curva) both; }
-main > section, main > .columnas { animation: subir .7s var(--suave-curva) both; }
-main > .calendario { animation-delay: .08s; }
-main > .columnas { animation-delay: .16s; }
-main > section:nth-of-type(n+3) { animation-delay: .24s; }
+/* Nada del contenido se ve hasta que están todos los datos; luego entra de arriba a abajo. */
+main:not(.listo) > * { opacity: 0; }
+main:not(.listo) .celda.entra, main:not(.listo) .aparece { animation: none; }
+main.listo > section, main.listo > .columnas { animation: subir .7s var(--suave-curva) both; }
+main.listo > .calendario { animation-delay: 0s; }
+main.listo > .columnas { animation-delay: .55s; }
+main.listo > section:nth-of-type(n+3) { animation-delay: .8s; }
+.cargando {
+  display: flex; justify-content: center; padding: 18vh 0; color: var(--tenue); font-size: 15px;
+}
+.cargando span {
+  width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: var(--johann);
+  animation: latido 1s ease-in-out infinite;
+}
+.cargando span:nth-child(2) { background: var(--clemente); animation-delay: .15s; }
+.cargando span:nth-child(3) { animation-delay: .3s; }
+@keyframes latido { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
 #config { animation: subir .6s var(--suave-curva) both; }
 
 .celda.entra { animation: aparecer .5s var(--suave-curva) both; }
@@ -310,3 +323,17 @@ input, select, textarea { transition: outline-color .2s, background .2s, border-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- selectores con flecha propia (la nativa quedaba pegada al borde) ---------- */
+select {
+  -webkit-appearance: none; appearance: none;
+  padding-right: 38px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235f615e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+}
+:root[data-tema="oscuro"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b9bfb9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+select::-ms-expand { display: none; }
