@@ -445,6 +445,7 @@ async function refrescar() {
       $("#cargando").classList.add("oculto");
       document.documentElement.classList.remove("cargando");
       document.documentElement.classList.add("listo");
+      window.scrollTo(0, 0);
       $("#app").classList.add("listo");
     }
   }
