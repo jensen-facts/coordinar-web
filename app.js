@@ -202,6 +202,7 @@ async function mostrarProyectos() {
     }
   }
   ul.innerHTML = "";
+  $("#num-proyectos").textContent = proyectos.length || "";
   if (!proyectos.length) ul.innerHTML = `<li class="vacio">Aún no hay proyectos. Agrega el primero.</li>`;
   for (const p of proyectos) {
     const c = cuenta[p.id] || { johann: 0, clemente: 0 };
@@ -244,6 +245,21 @@ async function modificarProyectos(cambio, accion) {
     }
   }
 }
+
+// Panel desplegable de proyectos en la cabecera.
+function panelProyectos(abrir) {
+  $("#panel-proyectos").classList.toggle("oculto", !abrir);
+  $("#btn-proyectos").setAttribute("aria-expanded", abrir);
+  if (abrir) $("#form-proyecto").nombre.focus();
+}
+$("#btn-proyectos").onclick = (e) => {
+  e.stopPropagation();
+  panelProyectos($("#panel-proyectos").classList.contains("oculto"));
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".menu-proyectos")) panelProyectos(false);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") panelProyectos(false); });
 
 $("#form-proyecto").onsubmit = async (ev) => {
   ev.preventDefault();
@@ -387,6 +403,7 @@ async function refrescar() {
 function abrirConfig() {
   $("#config").classList.remove("oculto");
   $("#app").classList.add("oculto");
+  $(".menu-proyectos").classList.add("oculto");
   if (cfg) {
     $("#cfg-usuario").value = cfg.usuario;
     $("#cfg-repo").value = cfg.repo;
@@ -397,6 +414,7 @@ function abrirConfig() {
 function iniciar() {
   $("#config").classList.add("oculto");
   $("#app").classList.remove("oculto");
+  $(".menu-proyectos").classList.remove("oculto");
   $("#quien").textContent = `Conectado como ${NOMBRES[cfg.usuario]}`;
   refrescar();
 }
