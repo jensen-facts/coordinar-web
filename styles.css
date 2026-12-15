@@ -104,7 +104,7 @@ label input, label select { display: block; width: 100%; margin-top: 6px; backgr
 .fila { display: flex; gap: 12px; align-items: center; }
 
 /* ---------- app ---------- */
-main { padding: 0 16px; }
+main { max-width: 1400px; margin: 0 auto; }
 
 .barra-dia {
   display: flex; align-items: center; justify-content: space-between;
