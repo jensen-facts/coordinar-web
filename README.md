@@ -17,10 +17,9 @@ No hay servidor ni base de datos: la web habla directamente con la API de GitHub
 ## Configuración (una vez por persona)
 
 1. **Dar acceso a Clemente**: en el repo privado `coordinar` → *Settings → Collaborators → Add people* → su usuario de GitHub.
-2. **Crear un token** (cada uno el suyo): GitHub → *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*.
-   - *Resource owner*: el dueño del repo (Clemente debe elegir la cuenta de Johann si aparece; si no, un token *classic* con permiso `repo`).
-   - *Repository access*: solo el repo `coordinar` (el privado).
-   - *Permissions → Contents*: **Read and write**.
+2. **Crear un token** (cada uno el suyo) en GitHub → *Settings → Developer settings → Personal access tokens*:
+   - **Johann** (dueño): *Fine-grained tokens → Generate new token* → *Repository access*: solo `coordinar` → *Permissions → Contents*: **Read and write**.
+   - **Clemente** (colaborador): los fine-grained no sirven para repos de otra cuenta personal, así que *Tokens (classic) → Generate new token* con el permiso `repo`.
 3. Abrir la web, elegir quién eres, dejar `jensen-facts/coordinar` y pegar el token. Se guarda solo en tu navegador.
 
 ## Publicación
