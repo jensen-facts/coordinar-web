@@ -10,6 +10,7 @@ const CICLO = ["hecho", "en-curso", "bloqueado"];
 const DIAS_HISTORIAL = 28;
 const COLORES_PROYECTO = ["#6fbf73", "#ea7fae", "#7fa6e8", "#f0b45c", "#a98be0", "#5cc4c0", "#e57f62", "#b5c35a"];
 const RUTA_PROYECTOS = "proyectos.json";
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -18,6 +19,11 @@ let rama = null;            // rama por defecto del repo
 let arbol = {};             // ruta -> sha de cada archivo en registro/
 let diaActual = hoyISO();
 let proyectos = [];         // [{ id, nombre, color }]
+const yaVisto = new Set();  // para animar solo los elementos nuevos
+function animarSiNuevo(el, clave) {
+  if (!yaVisto.has(clave)) { el.classList.add("aparece"); yaVisto.add(clave); }
+}
+let calendarioAnimado = false;
 
 // ---------- utilidades ----------
 function hoyISO(d = new Date()) {
@@ -104,6 +110,11 @@ async function guardarArchivo(path, datos, mensaje) {
 
 // ---------- vista del día ----------
 async function mostrarDia() {
+  const cols = $(".columnas");
+  if (cols.dataset.dia && cols.dataset.dia !== diaActual) {
+    cols.classList.remove("cambia-dia"); void cols.offsetWidth; cols.classList.add("cambia-dia");
+  }
+  cols.dataset.dia = diaActual;
 
   for (const persona of PERSONAS) {
     const col = $(`.persona[data-persona="${persona}"]`);
@@ -119,6 +130,7 @@ async function mostrarDia() {
     entradas.forEach((e, i) => {
       const li = document.createElement("li");
       if (mio) li.className = "mio";
+      animarSiNuevo(li, `t|${diaActual}|${persona}|${e.hora}|${e.texto}`);
       li.innerHTML = `<span class="estado" title="${e.estado}">${ICONOS[e.estado] || "•"}</span>
         <span class="texto"></span><span class="hora">${e.hora || ""}</span>`;
       li.querySelector(".texto").textContent = e.texto;
@@ -228,6 +240,7 @@ async function modificarProyectos(cambio, accion) {
       await cargarProyectos();
       await mostrarProyectos();
       await mostrarDia();
+      await mostrarHistorial();
       return true;
     } catch (e) {
       if (e.status !== 409 || intento === 2) {
@@ -294,6 +307,7 @@ async function mostrarMensajes() {
   for (const m of todos.slice(0, 50)) {
     const li = document.createElement("li");
     li.className = `mensaje ${m.autor}` + (m.autor !== cfg.usuario && m.fecha > visto ? " nuevo" : "");
+    animarSiNuevo(li, `m|${m.autor}|${m.fecha}`);
     const f = new Date(m.fecha);
     li.innerHTML = `<div class="cabecera-mensaje"><span class="punto ${m.autor}"></span>
       <strong>${NOMBRES[m.autor]}</strong><span class="para">→ ${NOMBRES[PERSONAS.find((p) => p !== m.autor)]}</span>
@@ -345,29 +359,51 @@ $("#form-mensaje").texto.onkeydown = (e) => {
 };
 
 // ---------- historial ----------
+// Calendario de 4 semanas (lunes a domingo) con lo que hizo cada uno escrito en cada día.
 async function mostrarHistorial() {
   const cont = $("#historial");
-  const dias = [];
-  for (let i = DIAS_HISTORIAL - 1; i >= 0; i--) dias.push(sumarDias(hoyISO(), -i));
-  const conteos = await Promise.all(dias.map(async (dia) => {
+  const hoy = hoyISO();
+  const [a, m, d] = hoy.split("-").map(Number);
+  const desdeLunes = (new Date(a, m - 1, d).getDay() + 6) % 7; // 0 = lunes
+  const inicio = sumarDias(hoy, -desdeLunes - 21);
+  const dias = Array.from({ length: 28 }, (_, i) => sumarDias(inicio, i));
+
+  const datos = await Promise.all(dias.map(async (dia) => {
     const c = {};
-    for (const p of PERSONAS) c[p] = (await leerArchivo(ruta(dia, p))).entradas.length;
+    for (const p of PERSONAS) c[p] = dia > hoy ? [] : (await leerArchivo(ruta(dia, p))).entradas;
     return c;
   }));
-  const max = Math.max(1, ...conteos.flatMap((c) => Object.values(c)));
-  cont.innerHTML = "";
+
+  cont.innerHTML = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
+    .map((n) => `<div class="dia-semana">${n}</div>`).join("");
   dias.forEach((dia, i) => {
     const celda = document.createElement("div");
-    celda.className = "celda" + (dia === hoyISO() ? " hoy" : "");
+    celda.className = "celda" + (dia === hoy ? " hoy" : "") + (dia > hoy ? " futuro" : "");
     celda.dataset.dia = dia;
-    const [, m, d] = dia.split("-");
-    celda.title = PERSONAS.map((p) => `${NOMBRES[p]}: ${conteos[i][p]}`).join(" · ");
-    celda.innerHTML = `<div class="fecha">${d}/${m}</div><div class="barras">${PERSONAS.map((p) =>
-      `<div class="barra ${p} ${conteos[i][p] ? "" : "cero"}" style="height:${(conteos[i][p] / max) * 100}%"></div>`
-    ).join("")}</div>`;
-    celda.onclick = () => { diaActual = dia; mostrarDia(); };
+    if (!calendarioAnimado) {
+      celda.classList.add("entra");
+      celda.style.animationDelay = `${i * 18}ms`;
+    }
+    const [, mm, dd] = dia.split("-");
+    celda.innerHTML = `<div class="fecha">${Number(dd)}${dd === "01" || i === 0 ? " " + MESES[Number(mm) - 1] : ""}${dia === hoy ? " · hoy" : ""}</div>`;
+    const ul = document.createElement("ul");
+    ul.className = "tareas-dia";
+    for (const p of PERSONAS) {
+      for (const e of datos[i][p]) {
+        const li = document.createElement("li");
+        li.className = `tarea-mini ${p}`;
+        li.title = `${NOMBRES[p]}: ${e.texto}`;
+        const pr = proyectos.find((x) => x.id === e.proyecto);
+        if (pr) li.append(chipProyecto(pr), " ");
+        li.append((ICONOS[e.estado] && e.estado !== "hecho" ? ICONOS[e.estado] + " " : "") + e.texto);
+        ul.append(li);
+      }
+    }
+    celda.append(ul);
+    if (dia <= hoy) celda.onclick = () => { diaActual = dia; mostrarDia(); };
     cont.append(celda);
   });
+  calendarioAnimado = true;
   marcarCeldaActiva();
 }
 function marcarCeldaActiva() {

@@ -163,19 +163,28 @@ main { max-width: 1400px; margin: 0 auto; }
 .punto.johann { background: var(--johann); }
 .punto.clemente { background: var(--clemente); }
 
-.historial { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.historial { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.dia-semana { font-size: 13px; color: var(--tenue); padding: 0 4px 2px; }
 .celda {
   border-radius: 14px; padding: 10px; cursor: pointer; font-size: 13px;
   background: var(--suave-fondo); transition: background .15s;
+  min-height: 110px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
 }
 .celda:hover { background: var(--menta); }
 .celda.activa { background: var(--menta); outline: 1px solid var(--menta-osc); }
+.celda.futuro { opacity: .45; cursor: default; }
+.celda.futuro:hover { background: var(--suave-fondo); }
 .celda .fecha { color: var(--texto); }
-.barras { display: flex; gap: 4px; align-items: flex-end; height: 44px; margin-top: 6px; }
-.barra { flex: 1; border-radius: 4px 4px 2px 2px; min-height: 3px; }
-.barra.johann { background: var(--johann); }
-.barra.clemente { background: var(--clemente); }
-.barra.cero { opacity: .2; }
+.tareas-dia { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.tarea-mini {
+  font-size: 12px; line-height: 1.35; color: var(--texto-fuerte);
+  padding: 3px 0 3px 8px; border-left: 3px solid;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  word-break: break-word;
+}
+.tarea-mini.johann { border-color: var(--johann); }
+.tarea-mini.clemente { border-color: var(--clemente); }
+.tarea-mini .chip { font-size: 10px; padding: 2px 6px; vertical-align: 1px; }
 
 .aviso {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -254,8 +263,50 @@ main { max-width: 1400px; margin: 0 auto; }
 
 /* ---------- calendario (arriba de todo) ---------- */
 .calendario { padding: 16px 0 24px; }
-.cabecera-calendario { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.cabecera-calendario { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
 .cabecera-calendario .ayuda { margin: 0 0 12px; }
-.calendario .barras { height: 34px; }
-.calendario .celda { padding: 8px 10px; }
 .calendario .celda.hoy .fecha { color: var(--texto-fuerte); font-weight: 500; }
+
+/* ---------- animaciones ---------- */
+:root { --suave-curva: cubic-bezier(.22, .8, .24, 1); }
+@keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes deslizar { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes desplegar { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fundido { from { opacity: .35; } to { opacity: 1; } }
+
+/* Entrada de la página por bloques */
+header { animation: subir .6s var(--suave-curva) both; }
+main > section, main > .columnas { animation: subir .7s var(--suave-curva) both; }
+main > .calendario { animation-delay: .08s; }
+main > .columnas { animation-delay: .16s; }
+main > section:nth-of-type(n+3) { animation-delay: .24s; }
+#config { animation: subir .6s var(--suave-curva) both; }
+
+.celda.entra { animation: aparecer .5s var(--suave-curva) both; }
+.celda { transition: background .2s, transform .2s var(--suave-curva), box-shadow .2s; }
+.celda:not(.futuro):hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.06); }
+.celda.activa { transition: background .25s, outline-color .25s; }
+
+.aparece { animation: deslizar .45s var(--suave-curva) both; }
+.cambia-dia { animation: fundido .35s ease both; }
+
+.panel-proyectos { transform-origin: top right; animation: desplegar .22s var(--suave-curva) both; }
+
+button { transition: background .2s, color .2s, transform .12s; }
+button:active:not(:disabled) { transform: scale(.96); }
+button.cta { transition: background .25s, transform .15s, box-shadow .25s; }
+button.cta:hover { box-shadow: 0 6px 18px rgba(111,191,115,.25); }
+button.enlace { background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 1px; background-repeat: no-repeat; background-position: 0 100%;
+  transition: background-size .3s var(--suave-curva), color .2s; }
+button.enlace:hover { background-image: linear-gradient(currentColor, currentColor); background-size: 100% 1px; }
+
+.lista li, .mensaje, .proyecto { transition: transform .2s var(--suave-curva), box-shadow .2s; }
+.lista li:hover, .proyecto:hover { transform: translateX(2px); }
+.aviso { animation: subir .35s var(--suave-curva) both; }
+input, select, textarea { transition: outline-color .2s, background .2s, border-color .2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
