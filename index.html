@@ -4,15 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coordinar · Johann & Clemente</title>
+  <script>
+    // Aplica el tema antes de pintar para que no parpadee.
+    (function () {
+      var t = localStorage.getItem("coordinar-tema") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro");
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <header>
     <div class="logo">Coordinar</div>
     <div id="quien" class="quien"></div>
+    <button id="btn-tema" class="pastilla" title="Cambiar modo claro/oscuro">🌙</button>
     <button id="btn-config" class="pastilla">Ajustes</button>
   </header>
 
@@ -102,6 +111,6 @@
   </main>
 
   <div id="aviso" class="aviso oculto"></div>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

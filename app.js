@@ -297,6 +297,18 @@ function iniciar() {
   refrescar();
 }
 
+// ---------- modo claro / oscuro ----------
+function pintarBotonTema() {
+  $("#btn-tema").textContent = document.documentElement.dataset.tema === "oscuro" ? "☀️" : "🌙";
+}
+$("#btn-tema").onclick = () => {
+  const t = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
+  document.documentElement.dataset.tema = t;
+  localStorage.setItem("coordinar-tema", t);
+  pintarBotonTema();
+};
+pintarBotonTema();
+
 $("#btn-config").onclick = () =>
   $("#config").classList.contains("oculto") ? abrirConfig() : cfg && iniciar();
 
