@@ -140,3 +140,29 @@ main { max-width: 1400px; margin: 0 auto; }
   background: var(--bosque); color: var(--menta); padding: 12px 20px;
   border-radius: 999px; font-size: 14px; max-width: 90vw;
 }
+
+/* ---------- mensajes ---------- */
+.bloque-mensajes { margin-bottom: 72px; }
+.form-mensaje { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 16px; }
+.form-mensaje textarea {
+  flex: 1; font: inherit; color: var(--texto-fuerte); resize: vertical;
+  padding: 12px 18px; border-radius: 22px; border: 1px solid var(--borde);
+  background: var(--suave-fondo); min-height: 48px;
+}
+.form-mensaje textarea:focus { outline: 2px solid var(--menta-osc); outline-offset: 1px; }
+.mensajes { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; }
+.mensajes li.vacio { color: var(--tenue); }
+.mensaje {
+  padding: 14px 18px; margin-bottom: 8px; border-radius: 16px;
+  background: var(--suave-fondo); border-left: 4px solid transparent;
+}
+.mensaje.johann { border-left-color: var(--johann); }
+.mensaje.clemente { border-left-color: var(--clemente); }
+.mensaje.nuevo { background: var(--menta); }
+.cabecera-mensaje { display: flex; align-items: center; gap: 6px; font-size: 14px; margin-bottom: 4px; }
+.cabecera-mensaje strong { font-weight: 500; color: var(--texto-fuerte); }
+.cabecera-mensaje .para { color: var(--tenue); }
+.cabecera-mensaje .hora { margin-left: auto; color: var(--tenue); font-size: 13px; }
+.mensaje .texto { color: var(--texto-fuerte); white-space: pre-wrap; word-break: break-word; }
+.mensaje .borrar { background: none; padding: 0 4px; color: var(--tenue); }
+.mensaje .borrar:hover { background: #fff; color: var(--texto-fuerte); }

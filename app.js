@@ -1,5 +1,6 @@
 // Coordinar: registro diario de Johann y Clemente.
-// Los datos viven en el propio repo de GitHub, en registro/AAAA-MM-DD/<persona>.json.
+// Los datos viven en el propio repo de GitHub, en registro/AAAA-MM-DD/<persona>.json
+// y los mensajes en mensajes/<persona>.json.
 // Cada persona escribe solo su archivo, así que nunca se pisan los cambios.
 
 const PERSONAS = ["johann", "clemente"];
@@ -74,7 +75,7 @@ async function cargarArbol() {
     const t = await gh(`/git/trees/${rama}?recursive=1`);
     arbol = {};
     for (const n of t.tree) {
-      if (n.type === "blob" && n.path.startsWith("registro/")) arbol[n.path] = n.sha;
+      if (n.type === "blob" && (n.path.startsWith("registro/") || n.path.startsWith("mensajes/"))) arbol[n.path] = n.sha;
     }
   } catch (e) {
     if (e.status === 409 || e.status === 404) arbol = {}; // repo vacío
@@ -159,6 +160,80 @@ async function modificar(cambio, accion) {
   }
 }
 
+// ---------- mensajes ----------
+// Cada uno escribe en mensajes/<persona>.json (los que ENVÍA); se muestran juntos por fecha.
+const rutaMensajes = (persona) => `mensajes/${persona}.json`;
+const otro = () => PERSONAS.find((p) => p !== cfg.usuario);
+
+async function mostrarMensajes() {
+  const destinatario = NOMBRES[otro()];
+  $("#titulo-mensajes").textContent = `Déjale un mensaje a ${destinatario}`;
+  $("#form-mensaje").texto.placeholder = `Escríbele algo a ${destinatario}…`;
+
+  const todos = [];
+  for (const p of PERSONAS) {
+    const { mensajes = [] } = await leerArchivo(rutaMensajes(p));
+    mensajes.forEach((m, i) => todos.push({ ...m, autor: p, i }));
+  }
+  todos.sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+  const visto = localStorage.getItem("coordinar-visto") || "";
+  const ul = $("#mensajes");
+  ul.innerHTML = "";
+  if (!todos.length) ul.innerHTML = `<li class="vacio">Todavía no hay mensajes.</li>`;
+  for (const m of todos.slice(0, 50)) {
+    const li = document.createElement("li");
+    li.className = `mensaje ${m.autor}` + (m.autor !== cfg.usuario && m.fecha > visto ? " nuevo" : "");
+    const f = new Date(m.fecha);
+    li.innerHTML = `<div class="cabecera-mensaje"><span class="punto ${m.autor}"></span>
+      <strong>${NOMBRES[m.autor]}</strong><span class="para">→ ${NOMBRES[PERSONAS.find((p) => p !== m.autor)]}</span>
+      <span class="hora">${f.toLocaleDateString("es", { day: "numeric", month: "short" })} · ${f.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}</span></div>
+      <div class="texto"></div>`;
+    li.querySelector(".texto").textContent = m.texto;
+    if (m.autor === cfg.usuario) {
+      const b = document.createElement("button");
+      b.className = "borrar"; b.textContent = "✕"; b.title = "Borrar";
+      b.onclick = () => confirm("¿Borrar este mensaje?") && modificarMensajes((l) => l.splice(m.i, 1), "Borra mensaje");
+      li.querySelector(".cabecera-mensaje").append(b);
+    }
+    ul.append(li);
+  }
+  const ultimoDelOtro = todos.find((m) => m.autor !== cfg.usuario);
+  if (ultimoDelOtro) localStorage.setItem("coordinar-visto", ultimoDelOtro.fecha);
+}
+
+async function modificarMensajes(cambio, accion) {
+  const path = rutaMensajes(cfg.usuario);
+  try {
+    await cargarArbol();
+    const datos = await leerArchivo(path);
+    datos.mensajes ||= [];
+    delete datos.entradas;
+    cambio(datos.mensajes);
+    await guardarArchivo(path, datos, `${NOMBRES[cfg.usuario]} · ${accion}`);
+    await mostrarMensajes();
+    return true;
+  } catch (e) {
+    aviso(e.status === 409 ? "Hubo un conflicto, recarga e inténtalo de nuevo." : "Error al guardar: " + e.message);
+  }
+}
+
+$("#form-mensaje").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  const texto = f.texto.value.trim();
+  if (!texto) return;
+  const boton = f.querySelector("button");
+  boton.disabled = true;
+  const ok = await modificarMensajes((l) => l.push({ texto, fecha: new Date().toISOString() }), "Nuevo mensaje");
+  if (ok) f.texto.value = "";
+  boton.disabled = false;
+};
+// Enter envía, Shift+Enter hace salto de línea.
+$("#form-mensaje").texto.onkeydown = (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#form-mensaje").requestSubmit(); }
+};
+
 // ---------- historial ----------
 async function mostrarHistorial() {
   const cont = $("#historial");
@@ -195,6 +270,7 @@ async function refrescar() {
   try {
     await cargarArbol();
     await mostrarDia();
+    await mostrarMensajes();
     await mostrarHistorial();
   } catch (e) {
     aviso(e.status === 401 || e.status === 404
