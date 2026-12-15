@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <header>
@@ -64,6 +64,7 @@
         <ul class="lista"></ul>
         <form class="nuevo oculto">
           <input name="texto" placeholder="¿Qué hiciste?" autocomplete="off" required>
+          <select name="proyecto"><option value="">Sin proyecto</option></select>
           <select name="estado">
             <option value="hecho">✅ Hecho</option>
             <option value="en-curso">🔄 En curso</option>
@@ -77,6 +78,7 @@
         <ul class="lista"></ul>
         <form class="nuevo oculto">
           <input name="texto" placeholder="¿Qué hiciste?" autocomplete="off" required>
+          <select name="proyecto"><option value="">Sin proyecto</option></select>
           <select name="estado">
             <option value="hecho">✅ Hecho</option>
             <option value="en-curso">🔄 En curso</option>
@@ -86,6 +88,19 @@
         </form>
       </section>
     </div>
+
+    <section class="bloque-avance bloque-mensajes">
+      <p class="etiqueta">Proyectos</p>
+      <div>
+        <h2 class="titulo-seccion">Proyectos</h2>
+        <p class="ayuda">En qué estamos trabajando. Al anotar una tarea elige su proyecto. Los números son tareas de cada uno en los últimos 28 días.</p>
+        <form id="form-proyecto" class="form-proyecto">
+          <input name="nombre" placeholder="Nombre del proyecto nuevo" autocomplete="off" required>
+          <button>Agregar proyecto</button>
+        </form>
+        <ul id="lista-proyectos" class="lista-proyectos"></ul>
+      </div>
+    </section>
 
     <section class="bloque-avance bloque-mensajes">
       <p class="etiqueta">Mensajes</p>
@@ -111,6 +126,6 @@
   </main>
 
   <div id="aviso" class="aviso oculto"></div>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

@@ -1,13 +1,15 @@
 // Coordinar: registro diario de Johann y Clemente.
 // Los datos viven en el propio repo de GitHub, en registro/AAAA-MM-DD/<persona>.json
-// y los mensajes en mensajes/<persona>.json.
-// Cada persona escribe solo su archivo, así que nunca se pisan los cambios.
+// los mensajes en mensajes/<persona>.json y la lista de proyectos en proyectos.json.
+// Cada persona escribe solo sus archivos (salvo proyectos.json, que es compartido).
 
 const PERSONAS = ["johann", "clemente"];
 const NOMBRES = { johann: "Johann", clemente: "Clemente" };
 const ICONOS = { hecho: "✅", "en-curso": "🔄", bloqueado: "⛔" };
 const CICLO = ["hecho", "en-curso", "bloqueado"];
 const DIAS_HISTORIAL = 28;
+const COLORES_PROYECTO = ["#6fbf73", "#ea7fae", "#7fa6e8", "#f0b45c", "#a98be0", "#5cc4c0", "#e57f62", "#b5c35a"];
+const RUTA_PROYECTOS = "proyectos.json";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -15,6 +17,7 @@ let cfg = JSON.parse(localStorage.getItem("coordinar-cfg") || "null");
 let rama = null;            // rama por defecto del repo
 let arbol = {};             // ruta -> sha de cada archivo en registro/
 let diaActual = hoyISO();
+let proyectos = [];         // [{ id, nombre, color }]
 
 // ---------- utilidades ----------
 function hoyISO(d = new Date()) {
@@ -75,7 +78,7 @@ async function cargarArbol() {
     const t = await gh(`/git/trees/${rama}?recursive=1`);
     arbol = {};
     for (const n of t.tree) {
-      if (n.type === "blob" && (n.path.startsWith("registro/") || n.path.startsWith("mensajes/"))) arbol[n.path] = n.sha;
+      if (n.type === "blob" && (n.path.startsWith("registro/") || n.path.startsWith("mensajes/") || n.path === RUTA_PROYECTOS)) arbol[n.path] = n.sha;
     }
   } catch (e) {
     if (e.status === 409 || e.status === 404) arbol = {}; // repo vacío
@@ -127,6 +130,8 @@ async function mostrarDia() {
       li.innerHTML = `<span class="estado" title="${e.estado}">${ICONOS[e.estado] || "•"}</span>
         <span class="texto"></span><span class="hora">${e.hora || ""}</span>`;
       li.querySelector(".texto").textContent = e.texto;
+      const pr = proyectos.find((x) => x.id === e.proyecto);
+      if (pr) li.querySelector(".texto").prepend(chipProyecto(pr), " ");
       if (mio) {
         li.querySelector(".estado").title = "Cambiar estado";
         li.querySelector(".estado").onclick = () => modificar((l) => {
@@ -153,12 +158,109 @@ async function modificar(cambio, accion) {
     cambio(datos.entradas);
     await guardarArchivo(path, datos, `${NOMBRES[cfg.usuario]} · ${diaActual} · ${accion}`);
     await mostrarDia();
+    await mostrarProyectos();
     await mostrarHistorial();
     return true;
   } catch (e) {
     aviso(e.status === 409 ? "Hubo un conflicto, recarga e inténtalo de nuevo." : "Error al guardar: " + e.message);
   }
 }
+
+// ---------- proyectos ----------
+function chipProyecto(p) {
+  const c = document.createElement("span");
+  c.className = "chip";
+  c.style.setProperty("--color-chip", p.color);
+  c.textContent = p.nombre;
+  return c;
+}
+
+async function cargarProyectos() {
+  proyectos = (await leerArchivo(RUTA_PROYECTOS)).proyectos || [];
+  // El selector de proyecto en el formulario de cada día.
+  document.querySelectorAll("form.nuevo select[name=proyecto]").forEach((sel) => {
+    const previo = sel.value;
+    sel.innerHTML = `<option value="">Sin proyecto</option>` +
+      proyectos.map((p) => `<option value="${p.id}"></option>`).join("");
+    [...sel.options].slice(1).forEach((o, i) => (o.textContent = proyectos[i].nombre));
+    sel.value = proyectos.some((p) => p.id === previo) ? previo : "";
+  });
+}
+
+// Lista de proyectos con cuántas tareas tiene cada uno (por persona) en los últimos 28 días.
+async function mostrarProyectos() {
+  const ul = $("#lista-proyectos");
+  const cuenta = {};
+  for (let i = 0; i < DIAS_HISTORIAL; i++) {
+    const dia = sumarDias(hoyISO(), -i);
+    for (const persona of PERSONAS) {
+      for (const e of (await leerArchivo(ruta(dia, persona))).entradas) {
+        if (!e.proyecto) continue;
+        cuenta[e.proyecto] ||= { johann: 0, clemente: 0 };
+        cuenta[e.proyecto][persona]++;
+      }
+    }
+  }
+  ul.innerHTML = "";
+  if (!proyectos.length) ul.innerHTML = `<li class="vacio">Aún no hay proyectos. Agrega el primero.</li>`;
+  for (const p of proyectos) {
+    const c = cuenta[p.id] || { johann: 0, clemente: 0 };
+    const li = document.createElement("li");
+    li.className = "proyecto";
+    li.style.setProperty("--color-chip", p.color);
+    li.innerHTML = `<span class="nombre"></span>
+      <span class="conteo"><span class="punto johann"></span>${c.johann}
+      <span class="punto clemente"></span>${c.clemente}</span>`;
+    li.querySelector(".nombre").textContent = p.nombre;
+    const b = document.createElement("button");
+    b.className = "borrar"; b.textContent = "✕"; b.title = "Quitar proyecto";
+    b.onclick = () => confirm(`¿Quitar el proyecto "${p.nombre}"? Las tareas ya anotadas no se borran.`) &&
+      modificarProyectos((l) => { const i = l.findIndex((x) => x.id === p.id); if (i >= 0) l.splice(i, 1); },
+        `Quita proyecto ${p.nombre}`);
+    li.append(b);
+    ul.append(li);
+  }
+}
+
+// proyectos.json es compartido: si el otro lo cambió justo antes, se reintenta con la versión nueva.
+async function modificarProyectos(cambio, accion) {
+  for (let intento = 0; intento < 3; intento++) {
+    try {
+      await cargarArbol();
+      const datos = await leerArchivo(RUTA_PROYECTOS);
+      datos.proyectos ||= [];
+      delete datos.entradas;
+      cambio(datos.proyectos);
+      await guardarArchivo(RUTA_PROYECTOS, datos, `${NOMBRES[cfg.usuario]} · ${accion}`);
+      await cargarProyectos();
+      await mostrarProyectos();
+      await mostrarDia();
+      return true;
+    } catch (e) {
+      if (e.status !== 409 || intento === 2) {
+        aviso("Error al guardar: " + e.message);
+        return false;
+      }
+    }
+  }
+}
+
+$("#form-proyecto").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  const nombre = f.nombre.value.trim();
+  if (!nombre) return;
+  if (proyectos.some((p) => p.nombre.toLowerCase() === nombre.toLowerCase())) return aviso("Ese proyecto ya existe.");
+  const boton = f.querySelector("button");
+  boton.disabled = true;
+  const ok = await modificarProyectos((l) => l.push({
+    id: Date.now().toString(36),
+    nombre,
+    color: COLORES_PROYECTO[l.length % COLORES_PROYECTO.length],
+  }), `Nuevo proyecto ${nombre}`);
+  if (ok) f.nombre.value = "";
+  boton.disabled = false;
+};
 
 // ---------- mensajes ----------
 // Cada uno escribe en mensajes/<persona>.json (los que ENVÍA); se muestran juntos por fecha.
@@ -269,7 +371,9 @@ function marcarCeldaActiva() {
 async function refrescar() {
   try {
     await cargarArbol();
+    await cargarProyectos();
     await mostrarDia();
+    await mostrarProyectos();
     await mostrarMensajes();
     await mostrarHistorial();
   } catch (e) {
@@ -338,7 +442,9 @@ document.querySelectorAll("form.nuevo").forEach((f) => {
     boton.disabled = true;
     const ahora = new Date();
     const hora = `${String(ahora.getHours()).padStart(2, "0")}:${String(ahora.getMinutes()).padStart(2, "0")}`;
-    const ok = await modificar((l) => l.push({ texto, estado: f.estado.value, hora }), "Añade entrada");
+    const entrada = { texto, estado: f.estado.value, hora };
+    if (f.proyecto.value) entrada.proyecto = f.proyecto.value;
+    const ok = await modificar((l) => l.push(entrada), "Añade entrada");
     if (ok) f.texto.value = "";
     boton.disabled = false;
     f.texto.focus();

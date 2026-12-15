@@ -186,3 +186,26 @@ main { max-width: 1400px; margin: 0 auto; }
 .mensaje .texto { color: var(--texto-fuerte); white-space: pre-wrap; word-break: break-word; }
 .mensaje .borrar { background: none; padding: 0 4px; color: var(--tenue); }
 .mensaje .borrar:hover { background: var(--superficie); color: var(--texto-fuerte); }
+
+/* ---------- proyectos ---------- */
+.form-proyecto { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.form-proyecto input { flex: 1; min-width: 200px; }
+.lista-proyectos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.lista-proyectos li.vacio { color: var(--tenue); }
+.proyecto {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 10px 10px 18px; border-radius: 999px;
+  background: var(--suave-fondo); border-left: 5px solid var(--color-chip);
+}
+.proyecto .nombre { color: var(--texto-fuerte); }
+.proyecto .conteo { color: var(--tenue); font-size: 13px; display: flex; align-items: center; gap: 3px; }
+.proyecto .conteo .punto:last-of-type { margin-left: 6px; }
+.proyecto .borrar { background: none; padding: 0 6px; color: var(--tenue); }
+.proyecto .borrar:hover { background: var(--superficie); color: var(--texto-fuerte); }
+.chip {
+  display: inline-block; font-size: 12px; line-height: 1; vertical-align: 2px;
+  padding: 4px 9px; border-radius: 999px; color: var(--texto-fuerte);
+  background: color-mix(in srgb, var(--color-chip) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-chip) 55%, transparent);
+}
+.nuevo select[name=proyecto] { max-width: 170px; }
