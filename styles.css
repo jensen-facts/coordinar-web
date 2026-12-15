@@ -51,6 +51,7 @@ h1, h2, h3 { font-weight: 400; color: var(--texto-fuerte); margin: 0 0 8px; lett
 /* Cabecera al estilo Ecopia: logo a la izquierda, enlaces de texto sueltos
    y un único botón menta grande al final. */
 header {
+  position: relative; z-index: 100; /* el panel de proyectos queda siempre por delante */
   display: flex; align-items: center; gap: clamp(20px, 4vw, 64px);
   padding: 10px 10px 10px 26px; margin: 0 -10px;
 }
