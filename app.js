@@ -413,7 +413,7 @@ function iniciar() {
 
 // ---------- modo claro / oscuro ----------
 function pintarBotonTema() {
-  $("#btn-tema").textContent = document.documentElement.dataset.tema === "oscuro" ? "☀️" : "🌙";
+  $("#btn-tema").textContent = document.documentElement.dataset.tema === "oscuro" ? "Modo claro" : "Modo oscuro";
 }
 $("#btn-tema").onclick = () => {
   const t = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";

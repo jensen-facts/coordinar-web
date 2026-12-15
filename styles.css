@@ -48,13 +48,34 @@ h1, h2, h3 { font-weight: 400; color: var(--texto-fuerte); margin: 0 0 8px; lett
 .ayuda { color: var(--tenue); font-size: 14px; margin: 4px 0 16px; }
 
 /* ---------- cabecera ---------- */
+/* Cabecera al estilo Ecopia: logo a la izquierda, enlaces de texto sueltos
+   y un único botón menta grande al final. */
 header {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  padding: 14px 16px; max-width: 1400px; margin: 0 auto;
+  display: flex; align-items: center; gap: clamp(20px, 4vw, 64px);
+  padding: 10px 10px 10px 26px; margin: 0 -10px;
 }
-.logo { font-size: 26px; letter-spacing: -0.04em; color: var(--texto-fuerte); flex: 1; }
-.quien { font-size: 15px; margin-right: 12px; }
-@media (max-width: 560px) { .quien { display: none; } }
+.logo {
+  font-size: 28px; font-weight: 400; letter-spacing: -0.045em;
+  color: var(--texto-fuerte); flex: 1;
+}
+.quien { font-size: 15px; color: var(--tenue); }
+button.enlace {
+  background: none; padding: 6px 0; border-radius: 0;
+  font-size: 15px; color: var(--texto);
+}
+button.enlace:hover { background: none; color: var(--texto-fuerte); }
+button.cta {
+  padding: 16px 40px; border-radius: 21px; font-size: 15px;
+  background: var(--menta); color: var(--texto);
+}
+button.cta:hover { background: var(--menta-osc); }
+:root[data-tema="oscuro"] button.enlace { color: var(--texto); }
+:root[data-tema="oscuro"] button.enlace:hover { color: var(--texto-fuerte); }
+@media (max-width: 640px) {
+  header { padding-left: 16px; gap: 16px; }
+  .quien { display: none; }
+  button.cta { padding: 12px 22px; }
+}
 
 /* ---------- controles ---------- */
 input, select, button { font: inherit; color: var(--texto-fuerte); }
@@ -83,7 +104,7 @@ label input, label select { display: block; width: 100%; margin-top: 6px; backgr
 .fila { display: flex; gap: 12px; align-items: center; }
 
 /* ---------- app ---------- */
-main { max-width: 1400px; margin: 0 auto; }
+main { padding: 0 16px; }
 
 .barra-dia {
   display: flex; align-items: center; justify-content: space-between;
