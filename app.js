@@ -424,7 +424,11 @@ async function precargar() {
 }
 
 let primeraCarga = true;
+let refrescando = false;
+let introHasta = 0; // mientras dura la animación de entrada no se vuelve a pintar nada
 async function refrescar() {
+  if (refrescando || Date.now() < introHasta) return;
+  refrescando = true;
   try {
     await cargarArbol();
     await precargar();
@@ -440,12 +444,14 @@ async function refrescar() {
       : "Error: " + e.message, 6000);
     if (e.status === 401 || e.status === 404) abrirConfig();
   } finally {
+    refrescando = false;
     if (primeraCarga) {
       primeraCarga = false;
       $("#cargando").classList.add("oculto");
       document.documentElement.classList.remove("cargando");
       document.documentElement.classList.add("listo");
       window.scrollTo(0, 0);
+      introHasta = Date.now() + 4500;
       $("#app").classList.add("listo");
     }
   }
